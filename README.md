@@ -1,6 +1,6 @@
-# note_app
+#📝 note_app
 
-A new Flutter project.
+A Flutter-based note-taking application designed to help users organize their thoughts, tasks, and ideas efficiently. Users can create, edit, and manage notes and to-do lists with a simple and intuitive interface. The app also supports folder organization, favorite notes, and searching through notes quickly.
 
 ## Getting Started
 
