@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:fluttertoast/fluttertoast.dart';
 import 'package:note_app/core/utils/colors.dart';
 import 'package:note_app/core/utils/spaces.dart';
 import '../../core/services/auth_service.dart';
@@ -20,6 +21,7 @@ class _RegisterViewState extends State<RegisterView> {
   final _formKey = GlobalKey<FormState>();
 
   late final AuthService _authService;
+  bool _isLoading = false;
 
   @override
   void initState() {
@@ -27,19 +29,33 @@ class _RegisterViewState extends State<RegisterView> {
     _authService = AuthService(AuthRepository());
   }
 
+  Future<void> _showToast(String message) async {
+    Fluttertoast.showToast(
+      msg: message,
+      toastLength: Toast.LENGTH_SHORT,
+      gravity: ToastGravity.BOTTOM,
+      backgroundColor: kPrimaryColor,
+      textColor: Colors.white,
+      fontSize: 16,
+    );
+  }
+
   Future<void> _handleRegister() async {
-    if (_formKey.currentState!.validate()) {
-      try {
-        await _authService.registerUser(
-          _emailController.text.trim(),
-          _passwordController.text.trim(),
-        );
-        Navigator.pushReplacementNamed(context, '/home');
-      } catch (e) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text(e.toString().replaceAll("Exception: ", ""))),
-        );
-      }
+    if (!_formKey.currentState!.validate()) return;
+
+    setState(() => _isLoading = true);
+
+    try {
+      await _authService.registerUser(
+        _emailController.text.trim(),
+        _passwordController.text.trim(),
+      );
+      Navigator.pushReplacementNamed(context, '/home');
+    } catch (e) {
+      String errorMessage = e.toString().replaceAll("Exception: ", "");
+      _showToast(errorMessage);
+    } finally {
+      if (mounted) setState(() => _isLoading = false);
     }
   }
 
@@ -99,7 +115,7 @@ class _RegisterViewState extends State<RegisterView> {
                       SizedBox(
                         width: 200,
                         child: ElevatedButton(
-                          onPressed: _handleRegister,
+                          onPressed: _isLoading ? null : _handleRegister,
                           style: ElevatedButton.styleFrom(
                             backgroundColor: kButtonsColor,
                             foregroundColor: Colors.white,
@@ -108,9 +124,19 @@ class _RegisterViewState extends State<RegisterView> {
                               borderRadius: BorderRadius.circular(12),
                             ),
                           ),
-                          child: const Text(
+                          child: _isLoading
+                              ? const SizedBox(
+                            height: 20,
+                            width: 20,
+                            child: CircularProgressIndicator(
+                              color: Colors.white,
+                              strokeWidth: 2,
+                            ),
+                          )
+                              : const Text(
                             "Register",
-                            style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
+                            style: TextStyle(
+                                fontSize: 16, fontWeight: FontWeight.bold),
                           ),
                         ),
                       ),

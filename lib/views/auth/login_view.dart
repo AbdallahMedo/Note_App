@@ -20,6 +20,37 @@ class _LoginViewState extends State<LoginView> {
   bool isLoading = false;
   bool isChecked = false;
 
+  void _showToast(String message) {
+    final overlay = Overlay.of(context);
+    if (overlay == null) return;
+
+    final overlayEntry = OverlayEntry(
+      builder: (context) => Positioned(
+        bottom: 50,
+        left: 20,
+        right: 20,
+        child: Material(
+          color: Colors.transparent,
+          child: Container(
+            padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 14),
+            decoration: BoxDecoration(
+              color: kPrimaryColor,
+              borderRadius: BorderRadius.circular(12),
+            ),
+            child: Text(
+              message,
+              style: const TextStyle(color: Colors.white, fontSize: 16),
+              textAlign: TextAlign.center,
+            ),
+          ),
+        ),
+      ),
+    );
+
+    overlay.insert(overlayEntry);
+    Future.delayed(const Duration(seconds: 2), () => overlayEntry.remove());
+  }
+
   Future<void> _login() async {
     setState(() => isLoading = true);
 
@@ -28,20 +59,15 @@ class _LoginViewState extends State<LoginView> {
 
     try {
       final user = await _authRepository.login(email, password);
-
-      setState(() => isLoading = false);
-
       if (user != null) {
         Navigator.pushReplacementNamed(context, '/home');
       }
     } catch (e) {
-      setState(() => isLoading = false);
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(e.toString())),
-      );
+      _showToast(e.toString().replaceAll("Exception: ", ""));
+    } finally {
+      if (mounted) setState(() => isLoading = false);
     }
   }
-
 
   @override
   Widget build(BuildContext context) {
@@ -87,19 +113,8 @@ class _LoginViewState extends State<LoginView> {
                       children: [
                         RememberMeCheckbox(
                           onChanged: (value) {
-                            setState(() {
-                              isChecked = value;
-                            });
+                            setState(() => isChecked = value);
                           },
-                        ),
-                        TextButton(
-                          onPressed: () {
-                            //! handle forgot password
-                          },
-                          child: const Text(
-                            "Forgot Password?",
-                            style: TextStyle(color: Colors.blue),
-                          ),
                         ),
                       ],
                     ),

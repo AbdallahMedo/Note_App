@@ -15,8 +15,6 @@ class AuthProvider extends GetxController {
   @override
   void onInit() {
     super.onInit();
-
-    // keep track of firebase user
     _authService.authStateChanges().listen((u) {
       user.value = u;
     });
